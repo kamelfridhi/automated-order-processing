@@ -1,0 +1,65 @@
+[
+	{
+		"id": "valid-order",
+		"description": "Complete, valid order in English",
+		"from": "purchasing@mueller-bau.de",
+		"subject": "Order 4711",
+		"body": "Hello,\n\nplease process the following order:\n\nCustomer: Müller Bau GmbH\nArticle number: MB-1001\nQuantity: 20\nDelivery date: {{deliveryDate}}\nDelivery address: Hauptstraße 12, 80331 München\n\nBest regards\nAnna Weber"
+	},
+	{
+		"id": "valid-order-german",
+		"description": "Complete, valid order in German with a German date format",
+		"from": "einkauf@schmidt-technik.de",
+		"subject": "Bestellung Nr. 2026-118",
+		"body": "Guten Tag,\n\nhiermit bestellen wir:\n\nKunde: Schmidt Technik AG\nArtikelnummer: ST-2250\nMenge: 150\nLiefertermin: {{deliveryDateDe}}\nLieferadresse: Industriestraße 5, 70565 Stuttgart\n\nMit freundlichen Grüßen\nJonas Schmidt"
+	},
+	{
+		"id": "newsletter",
+		"description": "Not order-related",
+		"from": "news@supplier-portal.com",
+		"subject": "Our November newsletter",
+		"body": "Discover our new product range and register for our next webinar.\n\nTo unsubscribe, click here."
+	},
+	{
+		"id": "duplicate-resend",
+		"description": "Same order as valid-order, sent again as a reply",
+		"from": "Purchasing@mueller-bau.de",
+		"subject": "Re: Order 4711",
+		"body": "Hello,\n\nplease process the following order:\n\nCustomer: Müller Bau GmbH\nArticle number: MB-1001\nQuantity: 20\nDelivery date: {{deliveryDate}}\nDelivery address: Hauptstraße 12, 80331 München\n\nBest regards\nAnna Weber"
+	},
+	{
+		"id": "missing-quantity",
+		"description": "Required field missing",
+		"from": "orders@becker-handel.de",
+		"subject": "New order",
+		"body": "Hi,\n\nCustomer: Becker Handel KG\nArticle number: BH-3307\nDelivery date: {{deliveryDate}}\nDelivery address: Marktplatz 3, 50667 Köln\n\nThanks"
+	},
+	{
+		"id": "invalid-values",
+		"description": "Quantity zero, delivery date in the past, wrong article format",
+		"from": "einkauf@weber-metall.de",
+		"subject": "Order request",
+		"body": "Customer: Weber Metall GmbH\nArticle number: 12345\nQuantity: 0\nDelivery date: {{pastDate}}\nDelivery address: Hafenstraße 40, 20457 Hamburg"
+	},
+	{
+		"id": "unreadable",
+		"description": "Order-related but no fields can be extracted",
+		"from": "info@klein-werkzeuge.de",
+		"subject": "Order",
+		"body": "Hello,\n\nplease find our order in the attached scan.\n\nRegards"
+	},
+	{
+		"id": "erp-rejected",
+		"description": "Valid data, but the ERP rejects a discontinued article",
+		"from": "purchasing@fischer-elektro.de",
+		"subject": "Purchase order PO-5521",
+		"body": "Customer: Fischer Elektro GmbH\nArticle number: DIS-2040\nQuantity: 12\nDelivery date: {{deliveryDate}}\nDelivery address: Bahnhofstraße 8, 01067 Dresden"
+	},
+	{
+		"id": "erp-timeout",
+		"description": "Valid data, the ERP times out once and accepts on retry",
+		"from": "orders@hoffmann-logistik.de",
+		"subject": "Order 99812",
+		"body": "Customer: Hoffmann Logistik GmbH\nArticle number: TMO-3300\nQuantity: 40\nDelivery date: {{deliveryDate}}\nDelivery address: Am Kanal 21, 28217 Bremen"
+	}
+]
