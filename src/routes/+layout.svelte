@@ -10,3 +10,12 @@
 </svelte:head>
 
 {@render children()}
+
+<style>
+	:global(body) {
+		margin: 0;
+		font-family: system-ui, sans-serif;
+		background: #f4f6f8;
+		color: #1c2430;
+	}
+</style>
