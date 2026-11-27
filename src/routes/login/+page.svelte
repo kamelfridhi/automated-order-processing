@@ -69,7 +69,7 @@
 		padding: 0.55rem 0.8rem;
 		border: 0;
 		border-radius: 6px;
-		background: #1d4ed8;
+		background: #0f766e;
 		color: white;
 		font: inherit;
 		cursor: pointer;

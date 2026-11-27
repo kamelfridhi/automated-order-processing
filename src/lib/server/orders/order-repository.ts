@@ -41,4 +41,5 @@ export interface OrderRepository {
 	update(id: string, changes: OrderChanges): Promise<Order>;
 	addEvent(event: NewOrderEvent): Promise<void>;
 	findOriginal(query: DuplicateQuery): Promise<Order | null>;
+	list(): Promise<Order[]>;
 }

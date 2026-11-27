@@ -88,6 +88,17 @@ function toRowChanges(changes: OrderChanges): Partial<OrderRow> {
 export class SupabaseOrderRepository implements OrderRepository {
 	constructor(private readonly client: SupabaseClient) {}
 
+	async list(): Promise<Order[]> {
+		const { data, error } = await this.client
+			.from('orders')
+			.select()
+			.order('created_at', { ascending: false })
+			.returns<OrderRow[]>();
+
+		if (error) throw new Error(`Could not load orders: ${error.message}`);
+		return data.map(toOrder);
+	}
+
 	async create(order: NewOrder): Promise<Order> {
 		const { data, error } = await this.client
 			.from('orders')

@@ -51,6 +51,11 @@ class MemoryOrderRepository implements OrderRepository {
 		return Promise.resolve();
 	}
 
+	list(): Promise<Order[]> {
+		const newestFirst = [...this.orders].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+		return Promise.resolve(newestFirst.map((order) => structuredClone(order)));
+	}
+
 	findOriginal(query: DuplicateQuery): Promise<Order | null> {
 		const match = this.orders.find(
 			(order) =>
