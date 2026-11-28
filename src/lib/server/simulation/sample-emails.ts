@@ -1,4 +1,5 @@
-import type { IncomingEmail } from '#lib/types/order.ts';
+import type { IncomingEmail, OrderStatus } from '#lib/types/order.ts';
+import { normalizeSender, normalizeSubject } from '../pipeline/duplicate-check.ts';
 import samples from './sample-emails.json';
 
 export interface SampleEmail {
@@ -37,6 +38,43 @@ export function findSampleEmail(id: string): SampleEmail | undefined {
 	return SAMPLE_EMAILS.find((sample) => sample.id === id);
 }
 
-export function randomSampleEmail(): SampleEmail {
-	return SAMPLE_EMAILS[Math.floor(Math.random() * SAMPLE_EMAILS.length)];
+export interface StoredEmail {
+	from: string;
+	subject: string;
+	status: OrderStatus;
+}
+
+const DUPLICATE_SAMPLE_ID = 'duplicate-resend';
+const ORIGINAL_SAMPLE_ID = 'valid-order';
+
+function sameEmail(sample: SampleEmail, order: StoredEmail): boolean {
+	return (
+		normalizeSender(order.from) === normalizeSender(sample.from) &&
+		normalizeSubject(order.subject) === normalizeSubject(sample.subject)
+	);
+}
+
+function sampleIsUsed(sample: SampleEmail, existing: StoredEmail[]): boolean {
+	const matches = existing.filter((order) => sameEmail(sample, order));
+	if (sample.id === DUPLICATE_SAMPLE_ID) {
+		return matches.some((order) => order.status === 'duplicate');
+	}
+	return matches.some((order) => order.status !== 'duplicate');
+}
+
+/** Samples still missing from the list. The deliberate duplicate waits for its original. */
+export function remainingSamples(existing: StoredEmail[]): SampleEmail[] {
+	const original = findSampleEmail(ORIGINAL_SAMPLE_ID);
+	const originalIsStored = original ? sampleIsUsed(original, existing) : false;
+
+	return SAMPLE_EMAILS.filter((sample) => {
+		if (sample.id === DUPLICATE_SAMPLE_ID && !originalIsStored) return false;
+		return !sampleIsUsed(sample, existing);
+	});
+}
+
+export function pickNextSample(existing: StoredEmail[]): SampleEmail | null {
+	const remaining = remainingSamples(existing);
+	if (remaining.length === 0) return null;
+	return remaining[Math.floor(Math.random() * remaining.length)];
 }

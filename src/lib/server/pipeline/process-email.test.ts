@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { EMPTY_ORDER_DATA, type Order } from '#lib/types/order.ts';
+import { EMPTY_ORDER_DATA, type Order, type OrderEvent } from '#lib/types/order.ts';
 import type {
 	DuplicateQuery,
 	NewOrder,
@@ -54,6 +54,28 @@ class MemoryOrderRepository implements OrderRepository {
 	list(): Promise<Order[]> {
 		const newestFirst = [...this.orders].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 		return Promise.resolve(newestFirst.map((order) => structuredClone(order)));
+	}
+
+	get(id: string): Promise<Order | null> {
+		const order = this.orders.find((candidate) => candidate.id === id);
+		return Promise.resolve(order ? structuredClone(order) : null);
+	}
+
+	listEvents(orderId: string): Promise<OrderEvent[]> {
+		return Promise.resolve(
+			this.events
+				.filter((event) => event.orderId === orderId)
+				.map((event, index) => ({
+					id: String(index),
+					orderId: event.orderId,
+					eventType: event.eventType,
+					fromStatus: event.fromStatus,
+					toStatus: event.toStatus,
+					details: event.details ?? {},
+					actor: event.actor ?? 'system',
+					createdAt: ''
+				}))
+		);
 	}
 
 	findOriginal(query: DuplicateQuery): Promise<Order | null> {

@@ -7,7 +7,11 @@ import { processIncomingEmail } from '#lib/server/pipeline/process-email.ts';
 import { summarizeOrders } from '#lib/server/kpi.ts';
 import { todayInBusinessTimeZone } from '#lib/server/date.ts';
 import { supabaseAdmin } from '#lib/server/supabase-admin.ts';
-import { buildSampleEmail, randomSampleEmail } from '#lib/server/simulation/sample-emails.ts';
+import {
+	buildSampleEmail,
+	pickNextSample,
+	remainingSamples
+} from '#lib/server/simulation/sample-emails.ts';
 
 function toRow(order: Order) {
 	return {
@@ -18,8 +22,17 @@ function toRow(order: Order) {
 		customerName: order.data.customerName,
 		articleNumber: order.data.articleNumber,
 		quantity: order.data.quantity,
-		status: order.status
+		status: order.status,
+		reviewReason: order.reviewReason
 	};
+}
+
+function identities(orders: Order[]) {
+	return orders.map((order) => ({
+		from: order.email.from,
+		subject: order.email.subject,
+		status: order.status
+	}));
 }
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -30,7 +43,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 		orders: orders.map(toRow),
 		ordersToday: summary.ordersToday,
 		needsReview: summary.needsReview,
-		errorRate: summary.errorRate
+		errorRate: summary.errorRate,
+		samplesRemaining: remainingSamples(identities(orders)).length
 	};
 };
 
@@ -38,8 +52,13 @@ export const actions: Actions = {
 	create: async () => {
 		try {
 			const today = todayInBusinessTimeZone();
-			await processIncomingEmail(buildSampleEmail(randomSampleEmail(), today), {
-				repository: new SupabaseOrderRepository(supabaseAdmin),
+			const repository = new SupabaseOrderRepository(supabaseAdmin);
+			const sample = pickNextSample(identities(await repository.list()));
+			if (!sample) {
+				return fail(400, { message: 'All sample cases are already in the list.' });
+			}
+			await processIncomingEmail(buildSampleEmail(sample, today), {
+				repository,
 				erp: new MockErpClient(),
 				today: () => today
 			});

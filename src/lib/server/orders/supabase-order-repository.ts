@@ -1,5 +1,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { FieldIssue, Order, OrderData, OrderStatus, ReviewReason } from '#lib/types/order.ts';
+import type {
+	FieldIssue,
+	Order,
+	OrderData,
+	OrderEvent,
+	OrderStatus,
+	ReviewReason
+} from '#lib/types/order.ts';
 import { normalizeSubject } from '../pipeline/duplicate-check';
 import type {
 	DuplicateQuery,
@@ -63,6 +70,30 @@ function toOrder(row: OrderRow): Order {
 	};
 }
 
+interface EventRow {
+	id: string;
+	order_id: string;
+	event_type: string;
+	from_status: OrderStatus | null;
+	to_status: OrderStatus | null;
+	details: Record<string, unknown>;
+	actor: string;
+	created_at: string;
+}
+
+function toEvent(row: EventRow): OrderEvent {
+	return {
+		id: row.id,
+		orderId: row.order_id,
+		eventType: row.event_type,
+		fromStatus: row.from_status,
+		toStatus: row.to_status,
+		details: row.details,
+		actor: row.actor,
+		createdAt: row.created_at
+	};
+}
+
 function toRowChanges(changes: OrderChanges): Partial<OrderRow> {
 	const row: Partial<OrderRow> = {};
 
@@ -87,6 +118,29 @@ function toRowChanges(changes: OrderChanges): Partial<OrderRow> {
 
 export class SupabaseOrderRepository implements OrderRepository {
 	constructor(private readonly client: SupabaseClient) {}
+
+	async get(id: string): Promise<Order | null> {
+		const { data, error } = await this.client
+			.from('orders')
+			.select()
+			.eq('id', id)
+			.maybeSingle<OrderRow>();
+
+		if (error) throw new Error(`Could not load order ${id}: ${error.message}`);
+		return data ? toOrder(data) : null;
+	}
+
+	async listEvents(orderId: string): Promise<OrderEvent[]> {
+		const { data, error } = await this.client
+			.from('order_events')
+			.select()
+			.eq('order_id', orderId)
+			.order('created_at', { ascending: true })
+			.returns<EventRow[]>();
+
+		if (error) throw new Error(`Could not load events for order ${orderId}: ${error.message}`);
+		return data.map(toEvent);
+	}
 
 	async list(): Promise<Order[]> {
 		const { data, error } = await this.client

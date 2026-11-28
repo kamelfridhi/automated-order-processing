@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { STATUS_LABEL } from '#lib/status.ts';
+	import { resolve } from '$app/paths';
+	import { REVIEW_REASON_SHORT, STATUS_LABEL } from '#lib/status.ts';
 	import type { OrderStatus } from '#lib/types/order.ts';
 	import type { PageProps } from './$types';
 
@@ -69,8 +70,12 @@
 					};
 				}}
 			>
-				<button type="submit" disabled={creating}>
-					{creating ? 'Creating…' : 'New mock order'}
+				<button type="submit" disabled={creating || data.samplesRemaining === 0}>
+					{creating
+						? 'Creating…'
+						: data.samplesRemaining === 0
+							? 'All sample cases are in the list'
+							: 'New mock order'}
 				</button>
 			</form>
 		</header>
@@ -96,6 +101,7 @@
 							<th scope="col">Article</th>
 							<th scope="col">Qty</th>
 							<th scope="col">Status</th>
+							<th scope="col"><span class="sr">Open</span></th>
 						</tr>
 					</thead>
 					<tbody>
@@ -107,7 +113,13 @@
 								<td>{order.customerName ?? '—'}</td>
 								<td class="article">{order.articleNumber ?? '—'}</td>
 								<td class="qty">{order.quantity ?? '—'}</td>
-								<td><span class={statusClass(order.status)}>{STATUS_LABEL[order.status]}</span></td>
+								<td>
+									<span class={statusClass(order.status)}>{STATUS_LABEL[order.status]}</span>
+									{#if order.reviewReason}
+										<small class="reason">{REVIEW_REASON_SHORT[order.reviewReason]}</small>
+									{/if}
+								</td>
+								<td><a href={resolve('/orders/[id]', { id: order.id })}>View</a></td>
 							</tr>
 						{/each}
 					</tbody>
@@ -280,6 +292,31 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+
+	a {
+		color: #0f766e;
+		font-weight: 650;
+		text-decoration: none;
+	}
+
+	a:hover {
+		text-decoration: underline;
+	}
+
+	.sr {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+	}
+
+	.reason {
+		display: block;
+		margin-top: 0.3rem;
+		color: #64748b;
+		font-size: 0.75rem;
 	}
 
 	.status {

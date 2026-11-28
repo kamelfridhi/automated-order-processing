@@ -1,12 +1,7 @@
-import type { FieldIssue, OrderData, OrderField } from '#lib/types/order.ts';
+import type { FieldIssue, OrderData } from '#lib/types/order.ts';
+import { REQUIRED_FIELDS } from '#lib/field-state.ts';
 
-export const REQUIRED_FIELDS: OrderField[] = [
-	'customerName',
-	'articleNumber',
-	'quantity',
-	'deliveryDate',
-	'deliveryAddress'
-];
+export { REQUIRED_FIELDS };
 
 export const MAX_QUANTITY = 10_000;
 const ARTICLE_NUMBER_FORMAT = /^[A-Z]{2,4}-\d{3,6}$/;

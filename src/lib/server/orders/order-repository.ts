@@ -1,4 +1,11 @@
-import type { FieldIssue, Order, OrderData, OrderStatus, ReviewReason } from '#lib/types/order.ts';
+import type {
+	FieldIssue,
+	Order,
+	OrderData,
+	OrderEvent,
+	OrderStatus,
+	ReviewReason
+} from '#lib/types/order.ts';
 
 export interface NewOrder {
 	from: string;
@@ -42,4 +49,6 @@ export interface OrderRepository {
 	addEvent(event: NewOrderEvent): Promise<void>;
 	findOriginal(query: DuplicateQuery): Promise<Order | null>;
 	list(): Promise<Order[]>;
+	get(id: string): Promise<Order | null>;
+	listEvents(orderId: string): Promise<OrderEvent[]>;
 }
