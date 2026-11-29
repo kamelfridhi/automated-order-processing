@@ -66,5 +66,14 @@ export const actions: Actions = {
 			console.error('Could not create a mock order:', cause);
 			return fail(500, { message: 'The mock order could not be created.' });
 		}
+	},
+
+	reset: async () => {
+		try {
+			await new SupabaseOrderRepository(supabaseAdmin).clear();
+		} catch (cause) {
+			console.error('Could not reset the sample orders:', cause);
+			return fail(500, { message: 'The sample orders could not be deleted.' });
+		}
 	}
 };

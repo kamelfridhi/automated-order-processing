@@ -51,4 +51,5 @@ export interface OrderRepository {
 	list(): Promise<Order[]>;
 	get(id: string): Promise<Order | null>;
 	listEvents(orderId: string): Promise<OrderEvent[]>;
+	clear(): Promise<void>;
 }

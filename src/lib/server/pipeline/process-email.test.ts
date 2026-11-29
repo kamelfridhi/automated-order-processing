@@ -61,6 +61,12 @@ class MemoryOrderRepository implements OrderRepository {
 		return Promise.resolve(order ? structuredClone(order) : null);
 	}
 
+	clear(): Promise<void> {
+		this.orders.length = 0;
+		this.events.length = 0;
+		return Promise.resolve();
+	}
+
 	listEvents(orderId: string): Promise<OrderEvent[]> {
 		return Promise.resolve(
 			this.events

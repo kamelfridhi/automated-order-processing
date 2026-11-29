@@ -130,6 +130,18 @@ export class SupabaseOrderRepository implements OrderRepository {
 		return data ? toOrder(data) : null;
 	}
 
+	async clear(): Promise<void> {
+		const { error: unlinkError } = await this.client
+			.from('orders')
+			.update({ duplicate_of: null })
+			.not('id', 'is', null);
+
+		if (unlinkError) throw new Error(`Could not clear duplicate links: ${unlinkError.message}`);
+
+		const { error } = await this.client.from('orders').delete().not('id', 'is', null);
+		if (error) throw new Error(`Could not delete orders: ${error.message}`);
+	}
+
 	async listEvents(orderId: string): Promise<OrderEvent[]> {
 		const { data, error } = await this.client
 			.from('order_events')

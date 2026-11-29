@@ -7,6 +7,8 @@
 
 	let { data, form }: PageProps = $props();
 	let creating = $state(false);
+	let resetting = $state(false);
+	const samplesComplete = $derived(data.samplesRemaining === 0);
 
 	const timeFormat = new Intl.DateTimeFormat('en-GB', {
 		timeZone: 'Europe/Berlin',
@@ -59,25 +61,43 @@
 					{data.orders.length === 1 ? 'order' : 'orders'}
 				</p>
 			</div>
-			<form
-				method="POST"
-				action="?/create"
-				use:enhance={() => {
-					creating = true;
-					return async ({ update }) => {
-						await update();
-						creating = false;
-					};
-				}}
-			>
-				<button type="submit" disabled={creating || data.samplesRemaining === 0}>
-					{creating
-						? 'Creating…'
-						: data.samplesRemaining === 0
-							? 'All sample cases are in the list'
-							: 'New mock order'}
-				</button>
-			</form>
+			{#if samplesComplete}
+				<form
+					method="POST"
+					action="?/reset"
+					use:enhance={({ cancel }) => {
+						if (!confirm('Delete all sample orders and start again?')) {
+							cancel();
+							return;
+						}
+						resetting = true;
+						return async ({ update }) => {
+							await update();
+							resetting = false;
+						};
+					}}
+				>
+					<button class="reset" type="submit" disabled={resetting}>
+						{resetting ? 'Resetting…' : 'Reset samples'}
+					</button>
+				</form>
+			{:else}
+				<form
+					method="POST"
+					action="?/create"
+					use:enhance={() => {
+						creating = true;
+						return async ({ update }) => {
+							await update();
+							creating = false;
+						};
+					}}
+				>
+					<button type="submit" disabled={creating}>
+						{creating ? 'Creating…' : 'New mock order'}
+					</button>
+				</form>
+			{/if}
 		</header>
 
 		{#if form?.message}
@@ -219,6 +239,14 @@
 
 	button:hover {
 		background: #0d6b64;
+	}
+
+	button.reset {
+		background: #b91c1c;
+	}
+
+	button.reset:hover {
+		background: #991b1b;
 	}
 
 	button:disabled {
