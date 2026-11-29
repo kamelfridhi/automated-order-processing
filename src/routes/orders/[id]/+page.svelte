@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import { fieldTone, messagesFor, type FieldChange, type FieldTone } from '#lib/field-state.ts';
+	import { orderPath } from '#lib/order-path.ts';
 	import { EVENT_LABEL, FIELD_LABEL, REVIEW_REASON_LABEL, STATUS_LABEL } from '#lib/status.ts';
 	import type { FieldIssue, OrderField, OrderStatus } from '#lib/types/order.ts';
 	import type { PageProps } from './$types';
@@ -45,6 +46,7 @@
 	}
 
 	const showsAttachment = $derived(data.order.email.body.toLowerCase().includes('attached scan'));
+	const path = $derived(orderPath(data.events));
 
 	function changesOf(details: Record<string, unknown>): FieldChange[] {
 		if (!Array.isArray(details.changes)) return [];
@@ -179,29 +181,49 @@
 		</form>
 	</div>
 
-	<section class="timeline" aria-label="History">
-		<h2>History</h2>
-		<ol>
-			{#each data.events as event (event.id)}
-				<li>
-					<div class="event">
-						<time>{timeFormat.format(new Date(event.createdAt))}</time>
-						<strong>{EVENT_LABEL[event.eventType] ?? event.eventType}</strong>
-						<span>{event.actor}</span>
-					</div>
-					{#if changesOf(event.details).length > 0}
-						<ul class="changes">
-							{#each changesOf(event.details) as change (change.field)}
-								<li>
-									{FIELD_LABEL[change.field]}: {showValue(change.from)} → {showValue(change.to)}
-								</li>
-							{/each}
-						</ul>
-					{/if}
-				</li>
-			{/each}
-		</ol>
-	</section>
+	<div class="record">
+		<section class="timeline" aria-label="History">
+			<h2>History</h2>
+			<ol>
+				{#each data.events as event (event.id)}
+					<li>
+						<div class="event">
+							<time>{timeFormat.format(new Date(event.createdAt))}</time>
+							<strong>{EVENT_LABEL[event.eventType] ?? event.eventType}</strong>
+							<span>{event.actor}</span>
+						</div>
+						{#if changesOf(event.details).length > 0}
+							<ul class="changes">
+								{#each changesOf(event.details) as change (change.field)}
+									<li>
+										{FIELD_LABEL[change.field]}: {showValue(change.from)} → {showValue(change.to)}
+									</li>
+								{/each}
+							</ul>
+						{/if}
+					</li>
+				{/each}
+			</ol>
+		</section>
+
+		<section class="path" aria-label="Path">
+			<h2>Path</h2>
+			<ol>
+				{#each path as step, index (index)}
+					<li class:current={index === path.length - 1}>
+						<span class="step">
+							{#if step.kind === 'decision'}
+								<span class="question">{step.label}</span>
+								<span class="answer answer-{step.answer.toLowerCase()}">{step.answer}</span>
+							{:else}
+								<span class="box">{step.label}</span>
+							{/if}
+						</span>
+					</li>
+				{/each}
+			</ol>
+		</section>
+	</div>
 </div>
 
 <style>
@@ -273,11 +295,20 @@
 
 	.email,
 	form,
-	.timeline {
+	.timeline,
+	.path {
 		padding: 1rem 1.1rem;
 		background: white;
 		border: 1px solid #e5e7eb;
 		border-radius: 12px;
+	}
+
+	.record {
+		display: grid;
+		grid-template-columns: minmax(0, 1.5fr) minmax(16rem, 0.9fr);
+		gap: 1rem;
+		align-items: start;
+		margin-top: 1rem;
 	}
 
 	pre {
@@ -386,8 +417,74 @@
 		cursor: progress;
 	}
 
-	.timeline {
-		margin-top: 1rem;
+	.path ol {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	.path li {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		width: 100%;
+		padding: 0;
+		border: 0;
+	}
+
+	.step {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4rem;
+	}
+
+	.path li::after {
+		content: '↓';
+		color: #94a3b8;
+		font-size: 0.9rem;
+		line-height: 1;
+	}
+
+	.path li:last-child::after {
+		content: none;
+	}
+
+	.box,
+	.question {
+		display: inline-block;
+		min-width: 12rem;
+		padding: 0.45rem 0.7rem;
+		border: 2px solid #93c5fd;
+		border-radius: 8px;
+		background: #eff6ff;
+		color: #1e3a8a;
+		font-size: 0.8rem;
+		font-weight: 650;
+		text-align: center;
+	}
+
+	.question {
+		background: white;
+	}
+
+	.answer {
+		font-size: 0.78rem;
+		font-weight: 700;
+	}
+
+	.answer-yes {
+		color: #047857;
+	}
+
+	.answer-no {
+		color: #b91c1c;
+	}
+
+	.current .box,
+	.current .question {
+		border-color: #0f766e;
+		box-shadow: 0 0 0 3px #ccfbf1;
 	}
 
 	ol {
@@ -466,7 +563,8 @@
 	}
 
 	@media (max-width: 800px) {
-		.columns {
+		.columns,
+		.record {
 			grid-template-columns: 1fr;
 		}
 
