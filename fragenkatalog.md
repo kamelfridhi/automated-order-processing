@@ -5,9 +5,8 @@
 1. Which mailing system do you use (Microsoft 365 / Exchange Online, on-premises Exchange, Gmail, other)?
 2. Do orders arrive in one shared mailbox or in the personal mailboxes of several employees?
 3. May we access the mailbox with a technical account or an app registration, and who can approve that?
-4. Should mails be processed in near real time or in regular batches?
-5. What should happen to a mail after processing (stay in the inbox, be moved to a folder, be flagged)?
-6. Do the mailboxes also receive mails that are not orders (inquiries, complaints, invoices, newsletters, spam)? Roughly what share?
+4. What should happen to a mail after processing (stay in the inbox, be moved to a folder, be flagged)?
+5. Do the mailboxes also receive mails that are not orders (inquiries, complaints, invoices, newsletters, spam)? Roughly what share?
 
 ## 2. Data Formats and Content
 
@@ -18,14 +17,12 @@
 5. Which fields are mandatory for an order, and which are optional (customer name, customer number, article number, quantity, delivery date, delivery address, order reference)?
 6. Can one mail contain several orders, or one order with several items? How often does this happen?
 7. Do customers send changes, cancellations or reminders for existing orders, and should these be handled automatically?
-8. Can you provide anonymized sample mails and PDFs for testing?
 
 ## 3. Data Extraction
 
 1. Do you accept automatic extraction with a small error rate if uncertain cases are checked by a person, or must every order be checked by a human?
 2. How should uncertain extractions be handled (confidence threshold, always review certain customers or large orders)?
 3. May order data be processed by a cloud AI service, and are there restrictions on the hosting region or data processing agreements?
-4. Should corrections made by employees be used to improve the extraction over time?
 
 ## 4. Validation and Business Rules
 
@@ -53,8 +50,7 @@
 4. What is the current error rate in the manual process, and what error rate is acceptable after automation?
 5. What is the main goal of the automation: fewer errors, faster processing, or both?
 6. Which is worse for you: an order waiting for review, or a wrong order sent to the ERP?
-7. How should error types be categorized for reporting (extraction error, validation error, ERP error, human error)?
-8. Should errors trigger notifications (e-mail, Teams), for whom, and when?
+7. Should errors trigger notifications (e-mail, Teams), for whom, and when?
 
 ## 7. Duplicate Orders
 
@@ -70,15 +66,12 @@
 3. Which rights does each role need (view, correct, release to the ERP, delete, manage users)?
 4. Are there groups or teams (by region, product line, customer group) that may only see their own orders?
 5. What is the expected response time for orders waiting for review, and what happens when nobody reacts (reminder, escalation)?
-6. Must changes be traceable (who changed what and when)?
 
 ## 9. Dashboard and Reporting
 
 1. Who will use the dashboard (operations, management), and do they need different views?
 2. Which key figures matter most (orders per day, throughput time, error rate, share of automatic processing, open reviews)?
 3. Which time ranges and filters are needed (day, week, customer, status)?
-4. Is an export or a scheduled report required?
-5. Should the dashboard update live or on demand?
 
 ## 10. Security, Privacy and Compliance
 
@@ -95,7 +88,6 @@
 2. How quickly must an order be processed after the mail arrives?
 3. What downtime is acceptable, and who supports and monitors the system?
 4. Which hosting do you prefer (your own Azure tenant, ours), and are there existing Azure resources or policies?
-5. Which logging and monitoring tools are already in use?
 
 ## 12. Current Process and Rollout
 
